@@ -66,29 +66,17 @@
   .portrait.tiny { width: 34px; height: 34px; border-radius: 6px; flex-shrink: 0; }
   .portrait.tiny .icon { font-size: 1.1rem; line-height: 34px; height: 34px; }
   /* Potret Fiona beranimasi */
-  .fi-breath, .fi-head, .fi-swL, .fi-swR, .fi-swF, .fi-blink, .fi-petal, .fi-tw, .fi-ray, .fi-shine, .fi-ahoge { transform-box: view-box; }
+  .fi-breath, .fi-head, .fi-hair, .fi-blink { transform-box: view-box; }
   .fi-breath { animation: fiBreath 4.2s ease-in-out infinite; }
-  .fi-head { transform-origin: 50px 60px; animation: fiHead 7s ease-in-out infinite; }
-  .fi-swL { transform-origin: 40px 22px; animation: fiSwL 5.6s ease-in-out infinite; }
-  .fi-swR { transform-origin: 60px 22px; animation: fiSwR 6.1s ease-in-out infinite; }
-  .fi-swF { transform-origin: 50px 52px; animation: fiSwF 4.8s ease-in-out infinite; }
-  .fi-blink { transform-origin: 50px 46.5px; animation: fiBlink 5.4s ease-in-out infinite; }
-  .fi-petal { animation: fiPetal 8s linear infinite; }
+  .fi-head { transform-origin: 50px 62px; animation: fiHead 6s ease-in-out infinite; }
+  .fi-hair { transform-origin: 50px 30px; animation: fiHair 5s ease-in-out infinite; }
+  .fi-blink { transform-origin: 50px 48px; animation: fiBlink 5.4s ease-in-out infinite; }
   .fi-tw { transform-box: fill-box; transform-origin: center; animation: fiTw 2.8s ease-in-out infinite; }
-  .fi-ray { animation: fiRay 6s ease-in-out infinite; }
-  .fi-shine { animation: fiShine 3.6s ease-in-out infinite; }
-  .fi-ahoge { transform-origin: 51px 17px; animation: fiAhoge 2.4s ease-in-out infinite; }
-  @keyframes fiAhoge { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(7deg); } }
-  @keyframes fiBreath { 50% { transform: translateY(-.6px); } }
-  @keyframes fiHead { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.4deg); } }
-  @keyframes fiSwL { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(1.6deg) skewX(-1deg); } }
-  @keyframes fiSwR { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-1.6deg) skewX(1deg); } }
-  @keyframes fiSwF { 0%, 100% { transform: skewX(0); } 50% { transform: skewX(-2.2deg); } }
-  @keyframes fiBlink { 0%, 90%, 96%, 100% { transform: scaleY(1); } 93% { transform: scaleY(.08); } }
-  @keyframes fiPetal { 0% { transform: translate(0, -6px) rotate(0); opacity: 0; } 8% { opacity: 1; } 50% { transform: translate(-7px, 50px) rotate(200deg); } 92% { opacity: 1; } 100% { transform: translate(-3px, 106px) rotate(420deg); opacity: 0; } }
-  @keyframes fiTw { 0%, 100% { transform: scale(.35); opacity: .2; } 50% { transform: scale(1.1); opacity: 1; } }
-  @keyframes fiRay { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
-  @keyframes fiShine { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+  @keyframes fiBreath { 50% { transform: translateY(-.7px); } }
+  @keyframes fiHead { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+  @keyframes fiHair { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+  @keyframes fiBlink { 0%, 90%, 96%, 100% { transform: scaleY(1); } 93% { transform: scaleY(.1); } }
+  @keyframes fiTw { 0%, 100% { transform: scale(.5); opacity: .35; } 50% { transform: scale(1.1); opacity: 1; } }
 
   .rates { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
   .rate { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px; font-size: .8rem; }
@@ -1656,121 +1644,30 @@ let uid = 0;
 const bust = (fill, extra = "") => `<path d="M8 100 Q12 74 50 71 Q88 74 92 100 Z" fill="${fill}" ${extra}/>`;
 const star = (x, y, r, c) => `<path d="M${x} ${y-r} Q${x} ${y} ${x+r} ${y} Q${x} ${y} ${x} ${y+r} Q${x} ${y} ${x-r} ${y} Q${x} ${y} ${x} ${y-r}Z" fill="${c}"/>`;
 const PORTRAITS = {
-  /* Fiona: rambut pirang keemasan panjang bergelombang, kepang samping berpita putih, mata emas,
-     bahu terbuka, selendang putih berlis emas, bros bintang emas. Beranimasi: berkedip, bernapas,
-     rambut bergoyang, kelopak bunga berjatuhan, kilau cahaya. */
+  /* Fiona: gambar asli, ditambah gerakan lembut (berkedip, bernapas, rambut bergoyang, bintang berkelip) */
   fiona: u => {
     const d = (m) => `animation-delay:${(-Math.random() * m).toFixed(2)}s`;
-    const flower = (x, y, r, c = "#fffaf0") => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="${-r * .62}" rx="${r * .42}" ry="${r * .6}" fill="${c}" transform="rotate(${a})"/>`).join("")}<circle r="${r * .28}" fill="#f2c95a"/></g>`;
-    const petal = (x, dur, delay, s = 1) => `<g transform="translate(${x} 0) scale(${s})"><g class="fi-petal" style="animation-duration:${dur}s;animation-delay:${delay}s"><path d="M0 -1.3 Q1.2 0 0 1.3 Q-1.2 0 0 -1.3Z" fill="#fffaf2" opacity=".92"/></g></g>`;
-    const twinkle = (x, y, r, delay) => `<g transform="translate(${x} ${y})"><g class="fi-tw" style="animation-delay:${delay}s">${star(0, 0, r, "#fffbe6")}</g></g>`;
-    const eye = (cx, flip) => `<g transform="translate(${cx} 46.6) scale(1.18) translate(0 -46.6)">
-        <path transform="scale(${flip} 1)" d="M-4 46.6 Q-3.6 43 0 42.8 Q3.6 43 4.1 46 Q3.8 50.2 0 50.3 Q-3.6 50.2 -4 46.6Z" fill="#fffdf8"/>
-        <ellipse cx="0" cy="46.7" rx="2.95" ry="3.45" fill="url(#${u}ir)"/>
-        <ellipse cx="0" cy="46.5" rx="1.2" ry="1.7" fill="#5a3208"/>
-        <path d="M-2.8 45 Q0 43.1 2.8 45" stroke="#7a4a10" stroke-width="1" fill="none" opacity=".5"/>
-        <ellipse cx="-1.15" cy="45.1" rx="1.15" ry="1.35" fill="#fff"/>
-        ${star(1.25, 48.3, .85, "#fff")}
-        <path d="M-1.9 49.2 Q0 50 1.9 49.2" stroke="#fff4b8" stroke-width=".5" fill="none" opacity=".85"/>
-        <g transform="scale(${flip} 1)">
-          <path d="M-4.3 46.8 Q-3.8 42.7 0 42.4 Q3.6 42.5 4.6 45 L5.4 44.3 L4.9 45.7 Q3.4 43.2 0 43 Q-3.3 43.2 -4 46.8Z" fill="#5a3418"/>
-          <path d="M-3.5 49 Q0 51.2 3.7 48.8" stroke="#c08a60" stroke-width=".35" fill="none" opacity=".8"/>
-        </g>
-      </g>`;
+    const tw = (x, y, r, c, delay) => `<g transform="translate(${x} ${y})"><g class="fi-tw" style="animation-delay:${delay}s">${star(0, 0, r, c)}</g></g>`;
     return `
-    <defs>
-      <radialGradient id="${u}bg" cx="62%" cy="22%" r="85%"><stop offset="0" stop-color="#fffdf2"/><stop offset=".38" stop-color="#fbeec8"/><stop offset=".72" stop-color="#e9c98a"/><stop offset="1" stop-color="#9a7440"/></radialGradient>
-      <linearGradient id="${u}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd8f2"/><stop offset="1" stop-color="#f6efdc" stop-opacity="0"/></linearGradient>
-      <linearGradient id="${u}h" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="100"><stop offset="0" stop-color="#fcebb4"/><stop offset=".3" stop-color="#f4d47c"/><stop offset=".7" stop-color="#e8bd5c"/><stop offset="1" stop-color="#d3a24a"/></linearGradient>
-      <linearGradient id="${u}hd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8a84a"/><stop offset="1" stop-color="#b8863a"/></linearGradient>
-      <linearGradient id="${u}ir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4610"/><stop offset=".45" stop-color="#c8861c"/><stop offset="1" stop-color="#ffd977"/></linearGradient>
-      <linearGradient id="${u}ray" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe8" stop-opacity=".9"/><stop offset="1" stop-color="#fffbe8" stop-opacity="0"/></linearGradient>
-      <radialGradient id="${u}sk" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fff1e6"/><stop offset="1" stop-color="#f8dcc8"/></radialGradient>
-    </defs>
-    <rect width="100" height="100" fill="url(#${u}bg)"/>
-    <rect x="66" width="34" height="46" fill="url(#${u}sky)" opacity=".8"/>
-    <g fill="#b9bfe0" opacity=".42"><path d="M80 52 L80 30 L82.5 18 L85 30 L85 52Z"/><path d="M88 54 L88 36 L90.5 24 L93 36 L93 54Z"/><path d="M73 56 L73 40 L75 32 L77 40 L77 56Z"/><rect x="72" y="50" width="24" height="10"/></g>
-    <g opacity=".55"><rect x="3" y="0" width="11" height="100" fill="#fbf6ea"/><rect x="2" y="0" width="13" height="3" fill="#e8d6a8"/><path d="M5.5 0 V100 M11.5 0 V100" stroke="#e6dcc4" stroke-width=".6"/></g>
-    <g fill="#8fae72" opacity=".75"><ellipse cx="15" cy="10" rx="2.6" ry="1.3" transform="rotate(30 15 10)"/><ellipse cx="11" cy="20" rx="2.6" ry="1.3" transform="rotate(-25 11 20)"/><ellipse cx="17" cy="30" rx="2.4" ry="1.2" transform="rotate(35 17 30)"/></g>
-    ${flower(13, 14, 3.4)}${flower(17, 24, 2.6)}${flower(10, 33, 2.2)}
-    <g class="fi-ray"><path d="M100 0 L64 0 L26 100 L46 100Z" fill="url(#${u}ray)" opacity=".35"/><path d="M100 8 L100 26 L58 100 L50 100Z" fill="url(#${u}ray)" opacity=".25"/></g>
-
+    <defs><radialGradient id="${u}b" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#fff4c9"/><stop offset=".45" stop-color="#d9a842"/><stop offset="1" stop-color="#3a2a10"/></radialGradient></defs>
+    <rect width="100" height="100" fill="url(#${u}b)"/>
     <g class="fi-breath">
-      <g class="fi-swL" style="${d(6)}"><path d="M50 15 C36 15 28 22 27.5 34 C27 42 23 47 23.5 54 C24 61 19 64 19 71 C19 78 14 80 14 87 C14 93 10 96 9 100 L50 100Z" fill="url(#${u}h)"/>
-        <path d="M25 52 C19 59 14 63 14.5 70 C15 77 9 80 8 87 C7 93 4 96 1 100 L11 100 C13 95 13 90 16.5 85 C20 80 19.5 74 21.5 68 C23 63 24 58 25 52Z" fill="url(#${u}h)"/>
-        <g stroke="#c99a45" stroke-width=".45" fill="none" opacity=".6"><path d="M31 32 C30 42 26 48 26 56 C26 63 21 67 21 74 C21 81 16 85 15 93"/><path d="M35 48 C33 56 31 62 29 70 C27 78 24 84 22 94"/><path d="M20 62 C17 68 16 74 13 80 C10 86 9 92 6 98"/></g>
-        <g stroke="#fff6d2" stroke-width=".55" fill="none" opacity=".75"><path d="M29 36 C28.5 44 25 50 24.8 57 C24.5 63 20 68 19.8 75"/><path d="M18 70 C17 77 12 82 11.5 89"/></g></g>
-      <g class="fi-swR" style="${d(6)}"><path d="M50 15 C64 15 72 22 72.5 34 C73 42 77 47 76.5 54 C76 61 81 64 81 71 C81 78 86 80 86 87 C86 93 90 96 91 100 L50 100Z" fill="url(#${u}h)"/>
-        <path d="M75 52 C81 59 86 63 85.5 70 C85 77 91 80 92 87 C93 93 96 96 99 100 L89 100 C87 95 87 90 83.5 85 C80 80 80.5 74 78.5 68 C77 63 76 58 75 52Z" fill="url(#${u}h)"/>
-        <g stroke="#c99a45" stroke-width=".45" fill="none" opacity=".6"><path d="M69 32 C70 42 74 48 74 56 C74 63 79 67 79 74 C79 81 84 85 85 93"/><path d="M65 48 C67 56 69 62 71 70 C73 78 76 84 78 94"/><path d="M80 62 C83 68 84 74 87 80 C90 86 91 92 94 98"/></g>
-        <g stroke="#fff6d2" stroke-width=".55" fill="none" opacity=".75"><path d="M71 36 C71.5 44 75 50 75.2 57 C75.5 63 80 68 80.2 75"/><path d="M82 70 C83 77 88 82 88.5 89"/></g></g>
-      <path d="M36 50 Q50 60 64 50 L66 76 Q50 80 34 76Z" fill="url(#${u}hd)"/>
-
-      <path d="M45.2 54 L45.2 64 Q50 66.5 54.8 64 L54.8 54Z" fill="#f8dcc8"/>
-      <path d="M45 62 C42.5 65.5 36.5 67 30.5 69 C23.5 71.5 20 77.5 19 85 L18 100 L82 100 L81 85 C80 77.5 76.5 71.5 69.5 69 C63.5 67 57.5 65.5 55 62Z" fill="url(#${u}sk)"/>
-      <path d="M45.2 56.5 C47 60.5 53 60.5 54.8 56.5 L54.8 60.5 C52 62.6 48 62.6 45.2 60.5Z" fill="#efc4aa" opacity=".8"/>
-      <g stroke="#e2b096" stroke-width=".5" fill="none" opacity=".75"><path d="M40 71.5 C43.5 72.8 46 72.3 48.2 70.9"/><path d="M60 71.5 C56.5 72.8 54 72.3 51.8 70.9"/></g>
-      <path d="M28.5 100 C28.5 94 29.2 90 30.5 87.4 C38 85 45 86.4 50 88.6 C55 86.4 62 85 69.5 87.4 C71.5 90 72.5 94 72.5 100Z" fill="#fdf9f1"/>
-      <g stroke="#e7dcc6" stroke-width=".45" fill="none"><path d="M36 88 C37 92 37 96 36 100"/><path d="M44 88 C45 92 45.5 96 45 100"/><path d="M56 88 C55 92 54.5 96 55 100"/><path d="M64 88 C63 92 63 96 64 100"/></g>
-      <path d="M30.5 87.4 C38 85 45 86.4 50 88.6 C55 86.4 62 85 69.5 87.4" stroke="#d6a838" stroke-width=".9" fill="none"/>
-      <g transform="translate(50 90)">${star(0, 0, 3, "#e8b93e")}${star(0, 0, 1.4, "#fff1b8")}</g>
-      <path d="M14 100 C13 90 15.5 82 20.5 77.5 C22.5 80.5 24.5 84 27 86.5 C25 90 25.5 95 26.5 100Z" fill="#fffdf8" opacity=".9"/>
-      <path d="M20.5 77.5 C22.5 80.5 24.5 84 27 86.5 C25 90 25.5 95 26.5 100" stroke="#d6a838" stroke-width=".8" fill="none"/><path d="M17 88 C18 92 18 96 18.5 100" stroke="#e7dcc6" stroke-width=".45" fill="none"/>
-      <path d="M86 100 C87 90 84.5 82 79.5 77.5 C77.5 80.5 75.5 84 73 86.5 C75 90 74.5 95 73.5 100Z" fill="#fffdf8" opacity=".9"/>
-      <path d="M79.5 77.5 C77.5 80.5 75.5 84 73 86.5 C75 90 74.5 95 73.5 100" stroke="#d6a838" stroke-width=".8" fill="none"/><path d="M83 88 C82 92 82 96 81.5 100" stroke="#e7dcc6" stroke-width=".45" fill="none"/>
-
-      <g class="fi-head"><g transform="translate(50 58) scale(1.1) translate(-50 -58)">
-        <g class="fi-ahoge"><path d="M49.2 18 C50.4 11.4 55.8 9.4 57.6 12.2 C55.2 11.4 52.4 13.4 51.6 18.2Z" fill="url(#${u}h)"/></g>
-        <path d="M36.6 35 C36.3 45.5 38 51 42 54.4 C45 56.8 48 57.6 50 57.6 C52 57.6 55 56.8 58 54.4 C62 51 63.7 45.5 63.4 35 C63.4 23 57 19.5 50 19.5 C43 19.5 36.6 23 36.6 35Z" fill="url(#${u}sk)"/>
-        <path d="M37.5 36 C42 33 58 33 62.5 36 L62.5 40.5 C58 38.2 42 38.2 37.5 40.5Z" fill="#f2c9b0" opacity=".55"/>
-        <ellipse cx="40.6" cy="52.4" rx="3.7" ry="1.9" fill="#ff9a9a" opacity=".55"/><ellipse cx="59.4" cy="52.4" rx="3.7" ry="1.9" fill="#ff9a9a" opacity=".55"/>
-        <g stroke="#ff8a8a" stroke-width=".35" opacity=".5"><path d="M39.3 52.3 L40.1 51.4 M40.9 52.3 L41.7 51.4"/><path d="M58.3 52.3 L59.1 51.4 M59.9 52.3 L60.7 51.4"/></g>
-        <g stroke="#c4964a" stroke-width=".7" fill="none" stroke-linecap="round"><path d="M40.4 39.4 Q43 38.2 45.8 39"/><path d="M59.6 39.4 Q57 38.2 54.2 39"/></g>
-        <g class="fi-blink" style="${d(5)}">${eye(42.4, 1)}${eye(57.6, -1)}</g>
-        <path d="M50 51.9 Q50.5 52.6 49.8 52.9" stroke="#e3aa90" stroke-width=".45" fill="none" stroke-linecap="round"/>
-        <path d="M48.3 54.3 Q50 56.6 51.7 54.3Z" fill="#e57c7c"/><path d="M49 55.4 Q50 56 51 55.4" stroke="#ffb3b0" stroke-width=".5" fill="none" stroke-linecap="round"/>
-        <path d="M47.6 54.1 Q50 54.8 52.4 54.1" stroke="#b8545a" stroke-width=".6" fill="none" stroke-linecap="round"/>
-
-        <path d="M35.3 45 C33.2 27 40.5 16 50 16 C59.5 16 66.8 27 64.7 45 C63.8 39 62.6 35 60.5 32.5 C56 29.5 44 29.5 39.5 32.5 C37.4 35 36.2 39 35.3 45Z" fill="url(#${u}h)"/>
-        <g fill="url(#${u}h)">
-                    <path d="M38.5 34.5 C42 30 58 30 61.5 34.5 C60 35.6 58 36.8 56 37.2 C53 35.6 47 35.6 44 37.2 C42 36.8 40 35.6 38.5 34.5Z"/>
-          <path d="M44 31 C46 35 47.4 39 47.4 44 C48.8 39 49.6 35 49.4 31Z"/>
-          <path d="M53 31 C53.8 36 54.2 40.5 53.2 45 C55.6 40.5 56.4 36 55.8 31Z"/>
-          <path d="M58 31 C60.3 35 60.8 39 60.4 43.5 C62 39 61.8 35 60.6 31.5Z"/>
-          <path d="M39.5 29.5 C39 36 38.4 40.5 37.2 45.5 C40 41.5 42.2 36.5 44.6 31Z"/>
-          <path d="M42.5 28.5 C43.2 34.5 44 39.5 45.8 43.8 C46.2 38 47.6 33 49.6 29Z"/>
-          <path d="M47.2 28.5 C48.6 35 49.6 41 48.9 48 C51.4 41.5 52.8 34.6 53.4 29Z"/>
-          <path d="M51.6 28.4 C54 33 56 37 58.4 41.6 C58 36.2 57 31.2 56 28.6Z"/>
-          <path d="M55 28.5 C59.2 32.3 61.7 38.5 62.7 45.5 C63.4 38.5 62.3 32.3 60.2 29.2Z"/>
-        </g>
-        <g stroke="#c99a45" stroke-width=".35" fill="none" opacity=".35"><path d="M44 29 C44.4 34 45 38.5 45.8 43.5"/><path d="M50.5 29 C50.8 35 50.4 41 49 47.5"/><path d="M55.5 29 C57 32 58 36 58.3 41.4"/><path d="M41 30 C40.4 35 39.4 40 37.4 45"/></g>
-        <path class="fi-shine" d="M40.5 24.5 C45 21.2 55 21.2 59.5 24.5 C55 22.8 45 22.8 40.5 24.5Z" fill="#fffbe6" opacity=".85"/>
-        <g stroke="#fff3c6" stroke-width=".45" fill="none" opacity=".75"><path d="M45 18.5 C42 22 40.5 26 40 30"/><path d="M55 18.5 C58 22 59.5 26 60 30"/></g>
-        <g fill="url(#${u}h)">
-          <path d="M37.4 34 C35.8 44 36.2 52 34.6 60 C36.6 56 37.8 52 38.8 47.5 C38.6 43 38.4 38.5 38.6 34Z"/>
-          <path d="M62.6 34 C64.2 44 63.8 52 65.4 60 C63.4 56 62.2 52 61.2 47.5 C61.4 43 61.6 38.5 61.4 34Z"/>
-        </g>
-        <g fill="#f3d27a" stroke="#c99a40" stroke-width=".35">
-          <ellipse cx="44.5" cy="19.2" rx="2.4" ry="1.6" transform="rotate(-35 44.5 19.2)"/><ellipse cx="42" cy="21.4" rx="2.4" ry="1.6" transform="rotate(-50 42 21.4)"/>
-          <ellipse cx="40" cy="24.2" rx="2.3" ry="1.6" transform="rotate(-62 40 24.2)"/><ellipse cx="38.5" cy="27.4" rx="2.2" ry="1.5" transform="rotate(-72 38.5 27.4)"/>
-          <ellipse cx="37.6" cy="30.8" rx="2.1" ry="1.5" transform="rotate(-80 37.6 30.8)"/><ellipse cx="37.1" cy="34.2" rx="2" ry="1.4" transform="rotate(-86 37.1 34.2)"/>
-        </g>
-        <g fill="#fffaf2" stroke="#e2d2b4" stroke-width=".4">
-          <path d="M36 37 C31.5 33.6 29.6 37.6 32.2 39.6 C33.6 40.4 35 39 36 37Z"/><path d="M36 37 C37.4 32.8 40.8 34.4 39.6 37.2 C38.8 38.8 37.2 38.2 36 37Z"/>
-          <path d="M35.7 37.6 L32.4 45.6 L33.9 45 L34.6 46.6 L36.5 38.2Z"/><circle cx="36" cy="37.3" r="1" fill="#fff"/>
-        </g>
-      </g></g>
-
-      <g class="fi-swF" style="${d(5)}">
-        <path d="M35 55 C32.4 61 35 66 32.4 72 C29.8 78 32.6 83 29.6 89 C27.8 93 28.6 96 27 100 L30.5 100 C31.5 96 33 93 34.4 89 C36.6 83 34.4 78 36.4 72 C38.4 66 36.2 61 37.6 56Z" fill="url(#${u}h)"/>
-        <path d="M65 55 C67.6 61 65 66 67.6 72 C70.2 78 67.4 83 70.4 89 C72.2 93 71.4 96 73 100 L69.5 100 C68.5 96 67 93 65.6 89 C63.4 83 65.6 78 63.6 72 C61.6 66 63.8 61 62.4 56Z" fill="url(#${u}h)"/>
-        <g stroke="#fff3c6" stroke-width=".4" fill="none" opacity=".75"><path d="M35.6 60 C34.6 68 33.4 76 31.6 84"/><path d="M64.4 60 C65.4 68 66.6 76 68.4 84"/></g>
-      </g>
+    <g class="fi-hair" style="${d(5)}"><g fill="#e6bd57"><circle cx="34" cy="40" r="13"/><circle cx="66" cy="40" r="13"/><circle cx="50" cy="27" r="17"/><circle cx="31" cy="56" r="11"/><circle cx="69" cy="56" r="11"/><circle cx="35" cy="68" r="9"/><circle cx="65" cy="68" r="9"/></g></g>
+    ${bust("#f6f1e7")}
+    <path d="M34 76 Q50 88 66 76" stroke="#c9972c" stroke-width="2.2" fill="none"/><circle cx="50" cy="84" r="2.2" fill="#c9972c"/>
+    <rect x="45" y="57" width="10" height="16" rx="4" fill="#f3d6c1"/>
+    <g class="fi-head">
+    <ellipse cx="50" cy="46" rx="14.5" ry="17" fill="#f7dfcc"/>
+    <path d="M35 44 Q36 27 50 26 Q64 27 65 44 Q61 35 56 38 Q52 31 47 37 Q41 33 35 44Z" fill="#efc965"/>
+    <g class="fi-blink" style="${d(5)}">
+    <ellipse cx="44" cy="48" rx="2.6" ry="3.2" fill="#c98f14"/><ellipse cx="56" cy="48" rx="2.6" ry="3.2" fill="#c98f14"/>
+    <circle cx="44.8" cy="47" r="1" fill="#fff"/><circle cx="56.8" cy="47" r="1" fill="#fff"/>
     </g>
-
-    ${flower(6, 92, 4.2)}${flower(15, 97, 3.2)}${flower(3, 82, 2.8)}
-    ${petal(70, 7.5, -1.2)}${petal(24, 9, -4.6, .9)}${petal(88, 8.2, -6.4, 1.1)}${petal(46, 10, -2.8, .8)}${petal(58, 8.8, -8.1, .9)}
-    ${twinkle(76, 14, 2.6, -.4)}${twinkle(86, 40, 1.8, -1.6)}${twinkle(22, 50, 1.6, -2.3)}${twinkle(64, 8, 1.4, -3.1)}`;
+    <ellipse cx="40" cy="53.5" rx="3" ry="1.6" fill="#f2a3a3" opacity=".55"/><ellipse cx="60" cy="53.5" rx="3" ry="1.6" fill="#f2a3a3" opacity=".55"/>
+    <path d="M46.5 55 Q50 58 53.5 55" stroke="#b5645a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    </g>
+    </g>
+    ${tw(17, 20, 4, "#fffbe6", -.3)}${tw(84, 28, 3, "#fffbe6", -1.2)}${tw(80, 12, 2, "#fff", -2.1)}${tw(20, 82, 2.5, "#fff3c4", -1.7)}`;
   },
   cedric: u => `
     <defs><radialGradient id="${u}b" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#3d5d80"/><stop offset=".6" stop-color="#14202f"/><stop offset="1" stop-color="#05070a"/></radialGradient></defs>
